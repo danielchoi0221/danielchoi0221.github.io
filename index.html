@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>노트북·PC 가성비 매칭기</title>
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #F3F4F6;
+      --text: #111214;
+      --quiet: #6B7078;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --green: #16A34A;
+      --amber: #D97706;
+      --red: #DC2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgb(255 255 255 / .07);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --green: #4ADE80;
+        --amber: #FBBF24;
+        --red: #F87171;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-tap-highlight-color: transparent;
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .header {
+      padding: 6px 4px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--quiet);
+      line-height: 1.4;
+    }
+
+    .proto-badge {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--card);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .filter-group + .filter-group {
+      margin-top: 18px;
+    }
+
+    .group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .group-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .budget-readout {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 0;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .chip:active {
+      transform: scale(.97);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+      font-weight: 600;
+    }
+
+    /* Dual Range Slider */
+    .range-wrap {
+      padding: 10px 0 4px;
+    }
+
+    .range-slider {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .range-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--fill);
+      pointer-events: none;
+    }
+
+    .range-fill {
+      position: absolute;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--key);
+      pointer-events: none;
+    }
+
+    .range-input {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 44px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--key);
+      border: 3px solid var(--card);
+      box-shadow: 0 2px 8px rgb(0 0 0 / .22);
+      pointer-events: auto;
+      cursor: grab;
+      transition: transform 120ms ease-out;
+    }
+
+    .range-input::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+      cursor: grabbing;
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--key);
+      border: 3px solid var(--card);
+      box-shadow: 0 2px 8px rgb(0 0 0 / .22);
+      pointer-events: auto;
+      cursor: grab;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--quiet);
+      margin-top: 2px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 4px 4px 0;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 13px;
+      color: var(--quiet);
+      text-align: right;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .acc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .product-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .tag-row.near {
+      color: var(--amber);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .save-btn {
+      appearance: none;
+      border: 0;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .save-btn:active {
+      transform: scale(.97);
+    }
+
+    .save-btn[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .product-img-wrap {
+      margin-top: 12px;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--fill);
+    }
+
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-name {
+      margin: 12px 0 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .price-line {
+      margin: 6px 0 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .price-unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--quiet);
+      margin-left: 2px;
+    }
+
+    .reason {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .spec-box {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spec-k {
+      color: var(--quiet);
+      flex-shrink: 0;
+    }
+
+    .spec-v {
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .cta-btn {
+      appearance: none;
+      border: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      background: var(--key);
+      color: var(--on-key);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .cta-btn:active {
+      transform: scale(.97);
+    }
+
+    .acc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .acc-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .acc-info {
+      min-width: 0;
+    }
+
+    .acc-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .acc-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--quiet);
+    }
+
+    .acc-link {
+      appearance: none;
+      border: 0;
+      font-family: inherit;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .acc-link:active {
+      transform: scale(.97);
+    }
+
+    .saved-bar {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .saved-text {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .saved-text strong {
+      font-weight: 700;
+    }
+
+    .prompt-btn {
+      appearance: none;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--key);
+      color: var(--on-key);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .prompt-btn:active {
+      transform: scale(.97);
+    }
+
+    .notice {
+      padding: 4px 6px 0;
+      font-size: 12px;
+      color: var(--quiet);
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--key);
+      color: var(--on-key);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 160ms ease-out, opacity 160ms ease-out;
+      box-shadow: 0 8px 28px rgb(0 0 0 / .14);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1 class="title">노트북·PC 가성비 매칭기</h1>
+        <p class="subtitle">용도와 예산 범위를 드래그해서 고르면 추천 모델과 주변기기를 추려드려요</p>
+      </div>
+      <span class="proto-badge">프로토타입</span>
+    </header>
+
+    <section class="card" aria-label="조건 선택">
+      <div class="filter-group">
+        <div class="group-head">
+          <span class="group-label">1. 기기 형태</span>
+        </div>
+        <div class="chips" id="type-chips">
+          <button class="chip" data-filter="type" data-val="all" aria-pressed="true">전체</button>
+          <button class="chip" data-filter="type" data-val="laptop" aria-pressed="false">노트북</button>
+          <button class="chip" data-filter="type" data-val="desktop" aria-pressed="false">데스크탑</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="group-head">
+          <span class="group-label">2. 주 용도</span>
+        </div>
+        <div class="chips" id="use-chips">
+          <button class="chip" data-filter="use" data-val="office" aria-pressed="true">문서·인강</button>
+          <button class="chip" data-filter="use" data-val="game" aria-pressed="false">게임(롤·발로·배그)</button>
+          <button class="chip" data-filter="use" data-val="edit" aria-pressed="false">영상편집·디자인</button>
+          <button class="chip" data-filter="use" data-val="dev" aria-pressed="false">코딩·작업</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="group-head">
+          <span class="group-label">3. 예산 범위 (드래그해서 조절)</span>
+          <span class="budget-readout" id="budget-readout">70만 원 ~ 130만 원</span>
+        </div>
+        <div class="range-wrap">
+          <div class="range-slider">
+            <div class="range-track"></div>
+            <div class="range-fill" id="range-fill"></div>
+            <input type="range" class="range-input" id="min-range" min="40" max="260" step="5" value="70" aria-label="최소 예산(만 원)" />
+            <input type="range" class="range-input" id="max-range" min="40" max="260" step="5" value="130" aria-label="최대 예산(만 원)" />
+          </div>
+          <div class="range-ticks">
+            <span>40만</span>
+            <span>100만</span>
+            <span>160만</span>
+            <span>220만</span>
+            <span>260만+</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2 class="section-title">추천 모델 TOP 3</h2>
+      <span class="section-count" id="match-summary">노트북·PC 전체 · 문서·인강 · 70~130만 원</span>
+    </div>
+
+    <section class="grid" id="product-grid"></section>
+
+    <div class="section-head">
+      <h2 class="section-title">함께 많이 사는 주변기기</h2>
+      <span class="section-count">선택한 용도 기준</span>
+    </div>
+
+    <section class="acc-grid" id="acc-grid"></section>
+
+    <section class="saved-bar" id="saved-bar">
+      <div class="saved-text" id="saved-text">
+        마음에 드는 모델을 <strong>찜하기</strong>하면 여기서 모아 볼 수 있어요.
+      </div>
+      <button type="button" class="prompt-btn" id="reset-saved-btn">찜한 목록 비우기</button>
+    </section>
+
+    <p class="notice">
+      ※ 프로토타입 예시 화면입니다. 표기된 모델명·가격·제품 이미지는 대표 예시이며, 실제 운영 시 각 모델의 실물 사진과 쿠팡 파트너스 제휴 링크를 연결합니다.<br />
+      ※ 실제 운영 시 필수 고지 문구: "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+    </p>
+  </div>
+
+  <div class="toast" id="toast">제휴 링크 예시 버튼입니다</div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: "lenovo-slim3",
+        name: "레노버 아이디어패드 Slim 3 15",
+        type: "laptop",
+        uses: ["office", "dev"],
+        price: 59,
+        img: "images/laptop-office.png",
+        badge: "가성비 1위",
+        reason: "문서·웹서핑·인강용으로 가장 무난하고 무게와 가격 균형이 좋아요.",
+        cpu: "라이젠 5 7520U",
+        gpu: "내장 그래픽",
+        ram: "16GB / SSD 512GB",
+        weight: "1.62kg"
+      },
+      {
+        id: "asus-vivobook16",
+        name: "ASUS 비보북 16 (R7/16GB)",
+        type: "laptop",
+        uses: ["office", "dev", "edit"],
+        price: 79,
+        img: "images/laptop-office.png",
+        badge: "대화면 작업용",
+        reason: "16인치 넓은 화면에 고성능 CPU라 엑셀·코딩·간단한 컷편집까지 쾌적해요.",
+        cpu: "라이젠 7 7730U",
+        gpu: "내장 그래픽",
+        ram: "16GB / SSD 512GB",
+        weight: "1.88kg"
+      },
+      {
+        id: "macbook-air-m2",
+        name: "Apple 맥북 에어 13 (M2/16GB)",
+        type: "laptop",
+        uses: ["office", "dev", "edit"],
+        price: 135,
+        img: "images/laptop-mac.png",
+        badge: "배터리·휴대성",
+        reason: "조용한 무소음에 배터리가 하루 종일 가고, 영상·디자인 입문까지 거뜬해요.",
+        cpu: "Apple M2",
+        gpu: "8코어 GPU",
+        ram: "16GB / SSD 256GB",
+        weight: "1.24kg"
+      },
+      {
+        id: "hp-victus15",
+        name: "HP 빅터스 15 (RTX 4050)",
+        type: "laptop",
+        uses: ["game", "edit"],
+        price: 109,
+        img: "images/laptop-game.png",
+        badge: "입문 게이밍",
+        reason: "롤·발로란트·배그 중옵 이상 거뜬하고 100만 원대 초반 가성비가 뛰어나요.",
+        cpu: "i5-13420H",
+        gpu: "RTX 4050",
+        ram: "16GB / SSD 512GB",
+        weight: "2.29kg"
+      },
+      {
+        id: "lenovo-loq15",
+        name: "레노버 LOQ 15IRX9 (RTX 4060)",
+        type: "laptop",
+        uses: ["game", "edit"],
+        price: 139,
+        img: "images/laptop-game.png",
+        badge: "인기 게이밍",
+        reason: "RTX 4060 탑재 모델 중 발열 관리와 화면 주사율(144Hz) 밸런스가 좋아요.",
+        cpu: "i7-13650HX",
+        gpu: "RTX 4060",
+        ram: "16GB / SSD 512GB",
+        weight: "2.38kg"
+      },
+      {
+        id: "asus-rog-g16",
+        name: "ASUS ROG 스트릭스 G16 (RTX 4070)",
+        type: "laptop",
+        uses: ["game", "edit", "dev"],
+        price: 219,
+        img: "images/laptop-game.png",
+        badge: "고성능 끝판",
+        reason: "고사양 게임 풀옵션과 4K 프리미어·애프터이펙트 작업까지 막힘없어요.",
+        cpu: "i9-14900HX",
+        gpu: "RTX 4070",
+        ram: "32GB / SSD 1TB",
+        weight: "2.50kg"
+      },
+      {
+        id: "desk-office-basic",
+        name: "조립PC 사무·인강 실속형 본체",
+        type: "desktop",
+        uses: ["office", "dev"],
+        price: 54,
+        img: "images/desktop-office.png",
+        badge: "초저가 본체",
+        reason: "집에 모니터만 있으면 문서·유튜브·코딩 공부용으로 가장 저렴하게 맞춰요.",
+        cpu: "라이젠 5 5600G",
+        gpu: "내장 라데온",
+        ram: "16GB / NVMe 500GB",
+        weight: "미들타워 본체"
+      },
+      {
+        id: "desk-game-4060",
+        name: "게이밍 조립PC (7500F + RTX 4060)",
+        type: "desktop",
+        uses: ["game", "edit"],
+        price: 114,
+        img: "images/desktop-game.png",
+        badge: "국민 게이밍",
+        reason: "동일 가격대 노트북보다 20~30% 이상 성능이 좋고 추후 업그레이드도 쉬워요.",
+        cpu: "라이젠 5 7500F",
+        gpu: "RTX 4060 8GB",
+        ram: "32GB / NVMe 1TB",
+        weight: "데스크탑 본체"
+      },
+      {
+        id: "desk-pro-4070s",
+        name: "고성능 작업·게이밍PC (RTX 4070 SUPER)",
+        type: "desktop",
+        uses: ["game", "edit", "dev"],
+        price: 169,
+        img: "images/desktop-game.png",
+        badge: "편집·QHD 게임",
+        reason: "QHD 고주사율 게이밍과 4K 영상 렌더링에 최적화된 가성비 조합이에요.",
+        cpu: "라이젠 7 7800X3D",
+        gpu: "RTX 4070 SUPER",
+        ram: "32GB / NVMe 1TB",
+        weight: "데스크탑 본체"
+      },
+      {
+        id: "macbook-pro-m4",
+        name: "Apple 맥북 프로 14 (M4/16GB)",
+        type: "laptop",
+        uses: ["edit", "dev"],
+        price: 229,
+        img: "images/laptop-mac.png",
+        badge: "크리에이터 추천",
+        reason: "색감 정확한 XDR 디스플레이와 압도적인 영상 인코딩 속도를 자랑해요.",
+        cpu: "Apple M4",
+        gpu: "10코어 GPU",
+        ram: "16GB / SSD 512GB",
+        weight: "1.55kg"
+      },
+      {
+        id: "lg-gram15",
+        name: "LG 그램 15 (Ultra 5/16GB)",
+        type: "laptop",
+        uses: ["office", "dev"],
+        price: 145,
+        img: "images/laptop-mac.png",
+        badge: "초경량 A/S",
+        reason: "1kg 초반대 가벼운 무게에 국내 A/S가 편해 대학생·직장인 선호도가 높아요.",
+        cpu: "코어 Ultra 5 125H",
+        gpu: "Arc 내장",
+        ram: "16GB / SSD 512GB",
+        weight: "1.12kg"
+      },
+      {
+        id: "desk-work-pro",
+        name: "크리에이터 워크스테이션 (i7 + 4070 Ti S)",
+        type: "desktop",
+        uses: ["edit", "game", "dev"],
+        price: 245,
+        img: "images/desktop-office.png",
+        badge: "전문가용",
+        reason: "3D 작업, AI 로컬 모델, 무거운 영상 편집까지 거뜬한 데스크탑이에요.",
+        cpu: "i7-14700K",
+        gpu: "RTX 4070 Ti SUPER",
+        ram: "64GB / NVMe 2TB",
+        weight: "데스크탑 본체"
+      }
+    ];
+
+    const ACCESSORIES = {
+      office: [
+        { name: "로지텍 M331 무소음 무선 마우스", desc: "도서관·카페에서 쓰기 좋은 저소음 클릭", price: "2만 원대" },
+        { name: "알루미늄 접이식 노트북 거치대", desc: "목 통증 줄여주는 각도 조절 거치대", price: "1.5만 원대" }
+      ],
+      game: [
+        { name: "로지텍 G102 2세대 게이밍 마우스", desc: "가볍고 반응속도 빠른 가성비 국민 마우스", price: "2.5만 원대" },
+        { name: "쿨링팬 내장 노트북 쿨러/장패드", desc: "장시간 게임 시 발열·쓰로틀링 완화", price: "2만 원대" }
+      ],
+      edit: [
+        { name: "27인치 QHD IPS 보조 모니터", desc: "타임라인·색감 확인이 편해지는 넓은 작업창", price: "22만 원대" },
+        { name: "1TB 외장 SSD (USB-C)", desc: "원본 영상 파일 빠른 이동 및 백업용", price: "11만 원대" }
+      ],
+      dev: [
+        { name: "저소음 텐키리스 기계식 키보드", desc: "장시간 타이핑 손목 피로도 줄이기", price: "5만 원대" },
+        { name: "USB-C 멀티허브 (HDMI+PD충전)", desc: "모니터·랜선·USB 한 번에 연결", price: "3만 원대" }
+      ]
+    };
+
+    const TYPE_LABEL = { all: "노트북·PC 전체", laptop: "노트북", desktop: "데스크탑" };
+    const USE_LABEL = { office: "문서·인강", game: "게임", edit: "영상편집·디자인", dev: "코딩·작업" };
+
+    const MIN_LIMIT = 40;
+    const MAX_LIMIT = 260;
+
+    let state = { type: "all", use: "office", minPrice: 70, maxPrice: 130 };
+
+    function getSavedIds() {
+      try {
+        return JSON.parse(localStorage.getItem("pc_matcher_saved") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedIds(ids) {
+      localStorage.setItem("pc_matcher_saved", JSON.stringify(ids));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function updateRangeVisual() {
+      const fill = document.getElementById("range-fill");
+      const p1 = ((state.minPrice - MIN_LIMIT) / (MAX_LIMIT - MIN_LIMIT)) * 100;
+      const p2 = ((state.maxPrice - MIN_LIMIT) / (MAX_LIMIT - MIN_LIMIT)) * 100;
+      fill.style.left = `${p1}%`;
+      fill.style.width = `${p2 - p1}%`;
+      const maxText = state.maxPrice >= MAX_LIMIT ? "260만 원+" : `${state.maxPrice}만 원`;
+      document.getElementById("budget-readout").textContent = `${state.minPrice}만 원 ~ ${maxText}`;
+    }
+
+    function scoreProduct(p) {
+      if (state.type !== "all" && p.type !== state.type) return { score: -999, inBudget: false };
+      let score = 0;
+      if (p.uses.includes(state.use)) score += 12;
+      if (p.uses[0] === state.use) score += 3;
+
+      const inBudget = p.price >= state.minPrice && (state.maxPrice >= MAX_LIMIT ? true : p.price <= state.maxPrice);
+      if (inBudget) {
+        score += 15;
+      } else {
+        const dist = p.price < state.minPrice ? state.minPrice - p.price : p.price - state.maxPrice;
+        score -= Math.min(12, Math.ceil(dist / 10));
+      }
+      return { score, inBudget };
+    }
+
+    function render() {
+      updateRangeVisual();
+      const saved = getSavedIds();
+      const sorted = PRODUCTS
+        .map(p => {
+          const res = scoreProduct(p);
+          return { ...p, _score: res.score, _inBudget: res.inBudget };
+        })
+        .filter(p => p._score > -500)
+        .sort((a, b) => b._score - a._score)
+        .slice(0, 3);
+
+      const maxLabel = state.maxPrice >= MAX_LIMIT ? "260만 원+" : `${state.maxPrice}만 원`;
+      document.getElementById("match-summary").textContent =
+        `${TYPE_LABEL[state.type]} · ${USE_LABEL[state.use]} · ${state.minPrice}~${maxLabel}`;
+
+      const grid = document.getElementById("product-grid");
+      grid.innerHTML = sorted.map(p => {
+        const isSaved = saved.includes(p.id);
+        const tagText = p._inBudget ? p.badge : `인근 예산 · ${p.badge}`;
+        const tagClass = p._inBudget ? "tag-row" : "tag-row near";
+        return `
+          <article class="product-card">
+            <div>
+              <div class="product-top">
+                <div class="${tagClass}"><span class="dot"></span>${tagText}</div>
+                <button class="save-btn" data-save="${p.id}" aria-pressed="${isSaved}">
+                  ${isSaved ? "찜함 ✓" : "찜하기"}
+                </button>
+              </div>
+              <div class="product-img-wrap">
+                <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" />
+              </div>
+              <h3 class="product-name">${p.name}</h3>
+              <p class="price-line">${p.price}<span class="price-unit">만 원대</span></p>
+              <p class="reason">${p.reason}</p>
+            </div>
+            <div>
+              <div class="spec-box">
+                <div class="spec-row"><span class="spec-k">CPU</span><span class="spec-v">${p.cpu}</span></div>
+                <div class="spec-row"><span class="spec-k">그래픽</span><span class="spec-v">${p.gpu}</span></div>
+                <div class="spec-row"><span class="spec-k">메모리·저장</span><span class="spec-v">${p.ram}</span></div>
+                <div class="spec-row"><span class="spec-k">무게·형태</span><span class="spec-v">${p.weight}</span></div>
+              </div>
+              <button class="cta-btn" style="margin-top: 12px;" data-affiliate="${p.name}">
+                쿠팡 최저가 보기 (제휴 링크 예시)
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const accList = ACCESSORIES[state.use] || ACCESSORIES.office;
+      document.getElementById("acc-grid").innerHTML = accList.map(a => `
+        <article class="acc-card">
+          <div class="acc-info">
+            <h3 class="acc-name">${a.name}</h3>
+            <p class="acc-desc">${a.desc} · ${a.price}</p>
+          </div>
+          <button class="acc-link" data-affiliate="${a.name}">최저가 보기</button>
+        </article>
+      `).join("");
+
+      const savedNames = PRODUCTS.filter(p => saved.includes(p.id)).map(p => p.name);
+      const savedText = document.getElementById("saved-text");
+      if (savedNames.length > 0) {
+        savedText.innerHTML = `찜한 모델 (${savedNames.length}개): <strong>${savedNames.join(", ")}</strong>`;
+      } else {
+        savedText.innerHTML = `마음에 드는 모델을 <strong>찜하기</strong>하면 여기서 모아 볼 수 있어요.`;
+      }
+    }
+
+    const minRange = document.getElementById("min-range");
+    const maxRange = document.getElementById("max-range");
+
+    minRange.addEventListener("input", () => {
+      let v = Number(minRange.value);
+      if (v > state.maxPrice - 15) {
+        v = state.maxPrice - 15;
+        minRange.value = v;
+      }
+      state.minPrice = v;
+      render();
+    });
+
+    maxRange.addEventListener("input", () => {
+      let v = Number(maxRange.value);
+      if (v < state.minPrice + 15) {
+        v = state.minPrice + 15;
+        maxRange.value = v;
+      }
+      state.maxPrice = v;
+      render();
+    });
+
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (chip) {
+        const key = chip.dataset.filter;
+        const val = chip.dataset.val;
+        state[key] = val;
+        document.querySelectorAll(`.chip[data-filter="${key}"]`).forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn === chip));
+        });
+        render();
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-save]");
+      if (saveBtn) {
+        const id = saveBtn.dataset.save;
+        const list = getSavedIds();
+        const next = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+        setSavedIds(next);
+        render();
+        return;
+      }
+
+      const affBtn = e.target.closest("[data-affiliate]");
+      if (affBtn) {
+        const name = affBtn.dataset.affiliate;
+        showToast(`[예시] '${name}' 쿠팡 파트너스 링크로 이동합니다`);
+      }
+    });
+
+    document.getElementById("reset-saved-btn").addEventListener("click", () => {
+      if (getSavedIds().length === 0) {
+        showToast("찜한 모델이 아직 없어요");
+        return;
+      }
+      setSavedIds([]);
+      render();
+      showToast("찜한 목록을 비웠어요");
+    });
+
+    render();
+  </script>
+</body>
+</html>
