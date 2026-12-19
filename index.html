@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>노트북·PC 가성비 매칭기</title>
+  <!-- Google Analytics(GA4) 측정 ID 발급 후 사용:
+       아래 주석을 해제하고 G-XXXXXXXXXX 를 실제 측정 ID로 바꿔 주세요.
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
   <style>
     :root {
       --ground: #F6F7F9;
@@ -81,14 +91,35 @@
       line-height: 1.4;
     }
 
-    .proto-badge {
+    .asof-badge {
       flex-shrink: 0;
       font-size: 12px;
       font-weight: 600;
-      color: var(--amber);
+      color: var(--green);
       background: var(--card);
       padding: 6px 10px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .disclosure {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #EAF7EF;
+      border: 1px solid #BFE6CF;
+      color: #14532D;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .disclosure {
+        background: rgb(74 222 128 / .12);
+        border-color: rgb(74 222 128 / .35);
+        color: #BBF7D0;
+      }
     }
 
     .card {
@@ -404,6 +435,7 @@
     .cta-btn {
       appearance: none;
       border: 0;
+      margin-top: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -460,6 +492,7 @@
       appearance: none;
       border: 0;
       font-family: inherit;
+      text-decoration: none;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -561,8 +594,12 @@
         <h1 class="title">노트북·PC 가성비 매칭기</h1>
         <p class="subtitle">용도와 예산 범위를 드래그해서 고르면 추천 모델과 주변기기를 추려드려요</p>
       </div>
-      <span class="proto-badge">프로토타입</span>
+      <span class="asof-badge">2026.12 기준</span>
     </header>
+
+    <p class="disclosure" role="note">
+      이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+    </p>
 
     <section class="card" aria-label="조건 선택">
       <div class="filter-group">
@@ -591,21 +628,20 @@
       <div class="filter-group">
         <div class="group-head">
           <span class="group-label">3. 예산 범위 (드래그해서 조절)</span>
-          <span class="budget-readout" id="budget-readout">70만 원 ~ 130만 원</span>
+          <span class="budget-readout" id="budget-readout">60만 원 ~ 150만 원</span>
         </div>
         <div class="range-wrap">
           <div class="range-slider">
             <div class="range-track"></div>
             <div class="range-fill" id="range-fill"></div>
-            <input type="range" class="range-input" id="min-range" min="40" max="260" step="5" value="70" aria-label="최소 예산(만 원)" />
-            <input type="range" class="range-input" id="max-range" min="40" max="260" step="5" value="130" aria-label="최대 예산(만 원)" />
+            <input type="range" class="range-input" id="min-range" min="50" max="200" step="5" value="60" aria-label="최소 예산(만 원)" />
+            <input type="range" class="range-input" id="max-range" min="50" max="200" step="5" value="150" aria-label="최대 예산(만 원)" />
           </div>
           <div class="range-ticks">
-            <span>40만</span>
+            <span>50만</span>
             <span>100만</span>
-            <span>160만</span>
-            <span>220만</span>
-            <span>260만+</span>
+            <span>150만</span>
+            <span>200만+</span>
           </div>
         </div>
       </div>
@@ -613,7 +649,7 @@
 
     <div class="section-head">
       <h2 class="section-title">추천 모델 TOP 3</h2>
-      <span class="section-count" id="match-summary">노트북·PC 전체 · 문서·인강 · 70~130만 원</span>
+      <span class="section-count" id="match-summary">노트북·PC 전체 · 문서·인강 · 60~150만 원</span>
     </div>
 
     <section class="grid" id="product-grid"></section>
@@ -633,211 +669,177 @@
     </section>
 
     <p class="notice">
-      ※ 프로토타입 예시 화면입니다. 표기된 모델명·가격·제품 이미지는 대표 예시이며, 실제 운영 시 각 모델의 실물 사진과 쿠팡 파트너스 제휴 링크를 연결합니다.<br />
-      ※ 실제 운영 시 필수 고지 문구: "이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+      ※ 표시된 가격은 2026년 12월 19일 확인 기준(할인 전)이며, 쿠팡 판매처·옵션·와우할인에 따라 실제 결제 금액은 달라질 수 있습니다.
     </p>
   </div>
 
-  <div class="toast" id="toast">제휴 링크 예시 버튼입니다</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const PRODUCTS = [
       {
-        id: "lenovo-slim3",
-        name: "레노버 아이디어패드 Slim 3 15",
+        id: "enbook14-n14",
+        name: "전시몰닷컴 엔북14 (N14, 16GB/512GB, WIN11 Pro)",
         type: "laptop",
-        uses: ["office", "dev"],
-        price: 59,
+        uses: ["office"],
+        price: 699000,
         img: "images/laptop-office.png",
-        badge: "가성비 1위",
-        reason: "문서·웹서핑·인강용으로 가장 무난하고 무게와 가격 균형이 좋아요.",
-        cpu: "라이젠 5 7520U",
+        badge: "70만 이하 윈도우 포함",
+        reason: "70만 원 이하에서 16GB 램과 윈도우11 Pro까지 포함된 문서·인강용 가성비 모델이에요.",
+        cpu: "인텔 N100",
         gpu: "내장 그래픽",
         ram: "16GB / SSD 512GB",
-        weight: "1.62kg"
+        weight: "1.4kg · WIN11 Pro",
+        url: "https://link.coupang.com/a/jBARzGJ4xg"
       },
       {
-        id: "asus-vivobook16",
-        name: "ASUS 비보북 16 (R7/16GB)",
+        id: "hp-omnibook5-16",
+        name: "HP 2026 옴니북 5 16 (16-bn0002TU, 16GB/512GB, Free DOS)",
         type: "laptop",
         uses: ["office", "dev", "edit"],
-        price: 79,
+        price: 1099000,
+        img: "images/laptop-office.png",
+        badge: "16인치 OLED",
+        reason: "선명한 16인치 OLED 대화면에 코어5 CPU라 문서·코딩·간단한 편집까지 쾌적해요.",
+        cpu: "코어5 120U",
+        gpu: "내장 그래픽",
+        ram: "16GB / SSD 512GB",
+        weight: "1.68kg · OS 미포함",
+        url: "https://link.coupang.com/a/jBASn6hizk"
+      },
+      {
+        id: "hp-notebook14-14-ep0312stu",
+        name: "HP 2026 노트북 14 (14-EP0312STU, 16GB/256GB, WIN11 Home)",
+        type: "laptop",
+        uses: ["office", "dev"],
+        price: 1119000,
+        img: "images/laptop-mac.png",
+        badge: "윈도우 포함 · 1.4kg",
+        reason: "윈도우가 기본 설치돼 있어 바로 쓰기 좋고, 1.4kg 가벼운 무게로 휴대성이 좋아요.",
+        cpu: "인텔 i5-1334U",
+        gpu: "Iris Xe 내장",
+        ram: "16GB / SSD 256GB",
+        weight: "1.4kg · WIN11 Home",
+        url: "https://link.coupang.com/a/jBATfrHjno"
+      },
+      {
+        id: "asus-vivobook16-m1605ya",
+        name: "ASUS 비보북 16 (M1605YA-R7525T, 16GB/512GB, WIN11 Home)",
+        type: "laptop",
+        uses: ["office", "dev", "edit"],
+        price: 1228330,
         img: "images/laptop-office.png",
         badge: "대화면 작업용",
-        reason: "16인치 넓은 화면에 고성능 CPU라 엑셀·코딩·간단한 컷편집까지 쾌적해요.",
-        cpu: "라이젠 7 7730U",
-        gpu: "내장 그래픽",
+        reason: "16인치 16:10 화면에 512GB 저장공간, 윈도우 포함으로 대학생·직장인 작업용에 알맞아요.",
+        cpu: "라이젠5 7430U",
+        gpu: "Radeon 내장",
         ram: "16GB / SSD 512GB",
-        weight: "1.88kg"
+        weight: "1.88kg · WIN11 Home",
+        url: "https://link.coupang.com/a/jBA7OA5gv6"
       },
       {
-        id: "macbook-air-m2",
-        name: "Apple 맥북 에어 13 (M2/16GB)",
-        type: "laptop",
-        uses: ["office", "dev", "edit"],
-        price: 135,
-        img: "images/laptop-mac.png",
-        badge: "배터리·휴대성",
-        reason: "조용한 무소음에 배터리가 하루 종일 가고, 영상·디자인 입문까지 거뜬해요.",
-        cpu: "Apple M2",
-        gpu: "8코어 GPU",
-        ram: "16GB / SSD 256GB",
-        weight: "1.24kg"
-      },
-      {
-        id: "hp-victus15",
-        name: "HP 빅터스 15 (RTX 4050)",
+        id: "msi-cyborg15-b13wekg",
+        name: "MSI 2026 사이보그 15 (B13WEKG-i5, RTX 5050, 16GB/512GB)",
         type: "laptop",
         uses: ["game", "edit"],
-        price: 109,
+        price: 1436880,
         img: "images/laptop-game.png",
-        badge: "입문 게이밍",
-        reason: "롤·발로란트·배그 중옵 이상 거뜬하고 100만 원대 초반 가성비가 뛰어나요.",
+        badge: "RTX 5050 게이밍",
+        reason: "최신 RTX 5050과 144Hz 주사율로 롤·발로란트·배그와 영상편집까지 무난히 소화해요.",
         cpu: "i5-13420H",
-        gpu: "RTX 4050",
+        gpu: "RTX 5050 8GB",
         ram: "16GB / SSD 512GB",
-        weight: "2.29kg"
+        weight: "2.1kg · 144Hz",
+        url: "https://link.coupang.com/a/jBAVqw3Di0"
       },
       {
-        id: "lenovo-loq15",
-        name: "레노버 LOQ 15IRX9 (RTX 4060)",
+        id: "lg-gram14-14zd95u",
+        name: "LG 2026 그램14 (14ZD95U-GX5WK, 16GB/512GB, WIN11 Pro)",
         type: "laptop",
-        uses: ["game", "edit"],
-        price: 139,
-        img: "images/laptop-game.png",
-        badge: "인기 게이밍",
-        reason: "RTX 4060 탑재 모델 중 발열 관리와 화면 주사율(144Hz) 밸런스가 좋아요.",
-        cpu: "i7-13650HX",
-        gpu: "RTX 4060",
-        ram: "16GB / SSD 512GB",
-        weight: "2.38kg"
-      },
-      {
-        id: "asus-rog-g16",
-        name: "ASUS ROG 스트릭스 G16 (RTX 4070)",
-        type: "laptop",
-        uses: ["game", "edit", "dev"],
-        price: 219,
-        img: "images/laptop-game.png",
-        badge: "고성능 끝판",
-        reason: "고사양 게임 풀옵션과 4K 프리미어·애프터이펙트 작업까지 막힘없어요.",
-        cpu: "i9-14900HX",
-        gpu: "RTX 4070",
-        ram: "32GB / SSD 1TB",
-        weight: "2.50kg"
-      },
-      {
-        id: "desk-office-basic",
-        name: "조립PC 사무·인강 실속형 본체",
-        type: "desktop",
         uses: ["office", "dev"],
-        price: 54,
-        img: "images/desktop-office.png",
-        badge: "초저가 본체",
-        reason: "집에 모니터만 있으면 문서·유튜브·코딩 공부용으로 가장 저렴하게 맞춰요.",
-        cpu: "라이젠 5 5600G",
-        gpu: "내장 라데온",
+        price: 1668830,
+        img: "images/laptop-mac.png",
+        badge: "1.12kg 초경량",
+        reason: "1.12kg 초경량에 대용량 배터리, 국내 A/S가 편해 매일 들고 다니는 분께 최고예요.",
+        cpu: "라이젠 AI 5 435",
+        gpu: "Radeon 840M",
+        ram: "16GB / SSD 512GB",
+        weight: "1.12kg · WIN11 Pro",
+        url: "https://link.coupang.com/a/jBAWj8Pnsy"
+      },
+      {
+        id: "hansung-r5-5600-rtx5060",
+        name: "한성컴퓨터 2026 게임용 조립PC (라이젠5 5600 + RTX 5060)",
+        type: "desktop",
+        uses: ["game", "edit"],
+        price: 1246330,
+        img: "images/desktop-game.png",
+        badge: "가성비 RTX 5060",
+        reason: "동일 가격대 노트북보다 그래픽 성능이 훨씬 뛰어나 FHD 게이밍 가성비가 좋아요.",
+        cpu: "라이젠5 5600",
+        gpu: "RTX 5060 8GB",
         ram: "16GB / NVMe 500GB",
-        weight: "미들타워 본체"
+        weight: "데스크탑 본체 · OS 별도",
+        url: "https://link.coupang.com/a/jBA036U69c"
       },
       {
-        id: "desk-game-4060",
-        name: "게이밍 조립PC (7500F + RTX 4060)",
-        type: "desktop",
-        uses: ["game", "edit"],
-        price: 114,
-        img: "images/desktop-game.png",
-        badge: "국민 게이밍",
-        reason: "동일 가격대 노트북보다 20~30% 이상 성능이 좋고 추후 업그레이드도 쉬워요.",
-        cpu: "라이젠 5 7500F",
-        gpu: "RTX 4060 8GB",
-        ram: "32GB / NVMe 1TB",
-        weight: "데스크탑 본체"
-      },
-      {
-        id: "desk-pro-4070s",
-        name: "고성능 작업·게이밍PC (RTX 4070 SUPER)",
+        id: "stcom-stai-v135",
+        name: "STCOM STAI-V135 (i5-14400F + RTX 5060 Ti)",
         type: "desktop",
         uses: ["game", "edit", "dev"],
-        price: 169,
-        img: "images/desktop-game.png",
-        badge: "편집·QHD 게임",
-        reason: "QHD 고주사율 게이밍과 4K 영상 렌더링에 최적화된 가성비 조합이에요.",
-        cpu: "라이젠 7 7800X3D",
-        gpu: "RTX 4070 SUPER",
-        ram: "32GB / NVMe 1TB",
-        weight: "데스크탑 본체"
-      },
-      {
-        id: "macbook-pro-m4",
-        name: "Apple 맥북 프로 14 (M4/16GB)",
-        type: "laptop",
-        uses: ["edit", "dev"],
-        price: 229,
-        img: "images/laptop-mac.png",
-        badge: "크리에이터 추천",
-        reason: "색감 정확한 XDR 디스플레이와 압도적인 영상 인코딩 속도를 자랑해요.",
-        cpu: "Apple M4",
-        gpu: "10코어 GPU",
-        ram: "16GB / SSD 512GB",
-        weight: "1.55kg"
-      },
-      {
-        id: "lg-gram15",
-        name: "LG 그램 15 (Ultra 5/16GB)",
-        type: "laptop",
-        uses: ["office", "dev"],
-        price: 145,
-        img: "images/laptop-mac.png",
-        badge: "초경량 A/S",
-        reason: "1kg 초반대 가벼운 무게에 국내 A/S가 편해 대학생·직장인 선호도가 높아요.",
-        cpu: "코어 Ultra 5 125H",
-        gpu: "Arc 내장",
-        ram: "16GB / SSD 512GB",
-        weight: "1.12kg"
-      },
-      {
-        id: "desk-work-pro",
-        name: "크리에이터 워크스테이션 (i7 + 4070 Ti S)",
-        type: "desktop",
-        uses: ["edit", "game", "dev"],
-        price: 245,
+        price: 1469000,
         img: "images/desktop-office.png",
-        badge: "전문가용",
-        reason: "3D 작업, AI 로컬 모델, 무거운 영상 편집까지 거뜬한 데스크탑이에요.",
-        cpu: "i7-14700K",
-        gpu: "RTX 4070 Ti SUPER",
-        ram: "64GB / NVMe 2TB",
-        weight: "데스크탑 본체"
+        badge: "RTX 5060 Ti 고성능",
+        reason: "10코어 CPU와 RTX 5060 Ti 조합으로 고사양 게임과 영상 렌더링 모두 넉넉해요.",
+        cpu: "i5-14400F",
+        gpu: "RTX 5060 Ti 8GB",
+        ram: "16GB / NVMe 512GB",
+        weight: "데스크탑 본체 · 700W",
+        url: "https://link.coupang.com/a/jBA1YBWNno"
       }
     ];
 
     const ACCESSORIES = {
-      office: [
-        { name: "로지텍 M331 무소음 무선 마우스", desc: "도서관·카페에서 쓰기 좋은 저소음 클릭", price: "2만 원대" },
-        { name: "알루미늄 접이식 노트북 거치대", desc: "목 통증 줄여주는 각도 조절 거치대", price: "1.5만 원대" }
-      ],
-      game: [
-        { name: "로지텍 G102 2세대 게이밍 마우스", desc: "가볍고 반응속도 빠른 가성비 국민 마우스", price: "2.5만 원대" },
-        { name: "쿨링팬 내장 노트북 쿨러/장패드", desc: "장시간 게임 시 발열·쓰로틀링 완화", price: "2만 원대" }
-      ],
-      edit: [
-        { name: "27인치 QHD IPS 보조 모니터", desc: "타임라인·색감 확인이 편해지는 넓은 작업창", price: "22만 원대" },
-        { name: "1TB 외장 SSD (USB-C)", desc: "원본 영상 파일 빠른 이동 및 백업용", price: "11만 원대" }
-      ],
-      dev: [
-        { name: "저소음 텐키리스 기계식 키보드", desc: "장시간 타이핑 손목 피로도 줄이기", price: "5만 원대" },
-        { name: "USB-C 멀티허브 (HDMI+PD충전)", desc: "모니터·랜선·USB 한 번에 연결", price: "3만 원대" }
-      ]
+      9: {
+        name: "로지텍 Pebble M350S 무소음 무선 마우스 (도브화이트)",
+        desc: "도서관·카페에서 쓰기 좋은 무소음 무선 마우스",
+        price: 24340,
+        url: "https://link.coupang.com/a/jBA2Vb90AC"
+      },
+      10: {
+        name: "로지텍 G102IC 2세대 게이밍 유선마우스",
+        desc: "가볍고 반응 빠른 유선 게이밍 마우스",
+        price: 23100,
+        url: "https://link.coupang.com/a/jBA3MwO4iq"
+      },
+      11: {
+        name: "베이직기어 버티컬 8in1 C타입 10Gbps 멀티허브",
+        desc: "모니터·USB·충전을 한 번에 연결하는 C타입 허브",
+        price: 32300,
+        url: "https://link.coupang.com/a/jBA4H8f4Sa"
+      },
+      12: {
+        name: "홈플래닛 접이식 알루미늄 노트북 거치대",
+        desc: "각도 조절로 목 부담을 줄여주는 접이식 거치대",
+        price: 9990,
+        url: "https://link.coupang.com/a/jBA5yKctnE"
+      }
+    };
+
+    const ACCESSORY_BY_USE = {
+      office: [9, 12],
+      dev: [11, 9],
+      game: [10, 12],
+      edit: [11, 12]
     };
 
     const TYPE_LABEL = { all: "노트북·PC 전체", laptop: "노트북", desktop: "데스크탑" };
     const USE_LABEL = { office: "문서·인강", game: "게임", edit: "영상편집·디자인", dev: "코딩·작업" };
 
-    const MIN_LIMIT = 40;
-    const MAX_LIMIT = 260;
+    const MIN_LIMIT = 50;
+    const MAX_LIMIT = 200;
 
-    let state = { type: "all", use: "office", minPrice: 70, maxPrice: 130 };
+    let state = { type: "all", use: "office", minPrice: 60, maxPrice: 150 };
 
     function getSavedIds() {
       try {
@@ -865,7 +867,7 @@
       const p2 = ((state.maxPrice - MIN_LIMIT) / (MAX_LIMIT - MIN_LIMIT)) * 100;
       fill.style.left = `${p1}%`;
       fill.style.width = `${p2 - p1}%`;
-      const maxText = state.maxPrice >= MAX_LIMIT ? "260만 원+" : `${state.maxPrice}만 원`;
+      const maxText = state.maxPrice >= MAX_LIMIT ? "200만 원+" : `${state.maxPrice}만 원`;
       document.getElementById("budget-readout").textContent = `${state.minPrice}만 원 ~ ${maxText}`;
     }
 
@@ -875,11 +877,12 @@
       if (p.uses.includes(state.use)) score += 12;
       if (p.uses[0] === state.use) score += 3;
 
-      const inBudget = p.price >= state.minPrice && (state.maxPrice >= MAX_LIMIT ? true : p.price <= state.maxPrice);
+      const priceMan = p.price / 10000;
+      const inBudget = priceMan >= state.minPrice && (state.maxPrice >= MAX_LIMIT ? true : priceMan <= state.maxPrice);
       if (inBudget) {
         score += 15;
       } else {
-        const dist = p.price < state.minPrice ? state.minPrice - p.price : p.price - state.maxPrice;
+        const dist = priceMan < state.minPrice ? state.minPrice - priceMan : priceMan - state.maxPrice;
         score -= Math.min(12, Math.ceil(dist / 10));
       }
       return { score, inBudget };
@@ -897,7 +900,7 @@
         .sort((a, b) => b._score - a._score)
         .slice(0, 3);
 
-      const maxLabel = state.maxPrice >= MAX_LIMIT ? "260만 원+" : `${state.maxPrice}만 원`;
+      const maxLabel = state.maxPrice >= MAX_LIMIT ? "200만 원+" : `${state.maxPrice}만 원`;
       document.getElementById("match-summary").textContent =
         `${TYPE_LABEL[state.type]} · ${USE_LABEL[state.use]} · ${state.minPrice}~${maxLabel}`;
 
@@ -919,7 +922,7 @@
                 <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy" />
               </div>
               <h3 class="product-name">${p.name}</h3>
-              <p class="price-line">${p.price}<span class="price-unit">만 원대</span></p>
+              <p class="price-line">${p.price.toLocaleString("ko-KR")}<span class="price-unit">원</span></p>
               <p class="reason">${p.reason}</p>
             </div>
             <div>
@@ -929,22 +932,21 @@
                 <div class="spec-row"><span class="spec-k">메모리·저장</span><span class="spec-v">${p.ram}</span></div>
                 <div class="spec-row"><span class="spec-k">무게·형태</span><span class="spec-v">${p.weight}</span></div>
               </div>
-              <button class="cta-btn" style="margin-top: 12px;" data-affiliate="${p.name}">
-                쿠팡 최저가 보기 (제휴 링크 예시)
-              </button>
+              <a class="cta-btn" href="${p.url}" target="_blank" rel="noopener noreferrer">쿠팡 최저가 보기</a>
             </div>
           </article>
         `;
       }).join("");
 
-      const accList = ACCESSORIES[state.use] || ACCESSORIES.office;
+      const accIds = ACCESSORY_BY_USE[state.use] || ACCESSORY_BY_USE.office;
+      const accList = accIds.map(id => ACCESSORIES[id]);
       document.getElementById("acc-grid").innerHTML = accList.map(a => `
         <article class="acc-card">
           <div class="acc-info">
             <h3 class="acc-name">${a.name}</h3>
-            <p class="acc-desc">${a.desc} · ${a.price}</p>
+            <p class="acc-desc">${a.desc} · ${a.price.toLocaleString("ko-KR")}원</p>
           </div>
-          <button class="acc-link" data-affiliate="${a.name}">최저가 보기</button>
+          <a class="acc-link" href="${a.url}" target="_blank" rel="noopener noreferrer">최저가 보기</a>
         </article>
       `).join("");
 
@@ -1001,12 +1003,6 @@
         setSavedIds(next);
         render();
         return;
-      }
-
-      const affBtn = e.target.closest("[data-affiliate]");
-      if (affBtn) {
-        const name = affBtn.dataset.affiliate;
-        showToast(`[예시] '${name}' 쿠팡 파트너스 링크로 이동합니다`);
       }
     });
 
